@@ -20,19 +20,55 @@ public final class FilteringSettings extends Table {
    * 0 to 1. A higher value results in more smoothing or prediction
    */
   public float amount() { int o = __offset(6); return o != 0 ? bb.getFloat(o + bb_pos) : 0.0f; }
+  /**
+   * Smoothing-only: minimum smoothing factor (advanced).
+   * If unset, the server will keep its current/default value.
+   */
+  public boolean hasSmoothMin() { return 0 != __offset(8); }
+  public float smoothMin() { int o = __offset(8); return o != 0 ? bb.getFloat(o + bb_pos) : 0f; }
+  /**
+   * Prediction-only: minimum prediction factor (advanced).
+   * If unset, the server will keep its current/default value.
+   */
+  public boolean hasPredictMin() { return 0 != __offset(10); }
+  public float predictMin() { int o = __offset(10); return o != 0 ? bb.getFloat(o + bb_pos) : 0f; }
+  /**
+   * Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+   * If unset, the server will keep its current/default value.
+   */
+  public boolean hasPredictMultiplier() { return 0 != __offset(12); }
+  public float predictMultiplier() { int o = __offset(12); return o != 0 ? bb.getFloat(o + bb_pos) : 0f; }
+  /**
+   * Prediction-only: number of past rotations used for prediction (advanced).
+   * If unset, the server will keep its current/default value.
+   */
+  public boolean hasPredictBuffer() { return 0 != __offset(14); }
+  public int predictBuffer() { int o = __offset(14); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
 
   public static int createFilteringSettings(FlatBufferBuilder builder,
       int type,
-      float amount) {
-    builder.startTable(2);
+      float amount,
+      float smoothMin,
+      float predictMin,
+      float predictMultiplier,
+      int predictBuffer) {
+    builder.startTable(6);
+    FilteringSettings.addPredictMultiplier(builder, predictMultiplier);
+    FilteringSettings.addPredictMin(builder, predictMin);
+    FilteringSettings.addSmoothMin(builder, smoothMin);
     FilteringSettings.addAmount(builder, amount);
+    FilteringSettings.addPredictBuffer(builder, predictBuffer);
     FilteringSettings.addType(builder, type);
     return FilteringSettings.endFilteringSettings(builder);
   }
 
-  public static void startFilteringSettings(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startFilteringSettings(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addType(FlatBufferBuilder builder, int type) { builder.addByte(0, (byte) type, (byte) 0); }
   public static void addAmount(FlatBufferBuilder builder, float amount) { builder.addFloat(1, amount, 0.0f); }
+  public static void addSmoothMin(FlatBufferBuilder builder, float smoothMin) { builder.addFloat(2, smoothMin, 0f); }
+  public static void addPredictMin(FlatBufferBuilder builder, float predictMin) { builder.addFloat(3, predictMin, 0f); }
+  public static void addPredictMultiplier(FlatBufferBuilder builder, float predictMultiplier) { builder.addFloat(4, predictMultiplier, 0f); }
+  public static void addPredictBuffer(FlatBufferBuilder builder, int predictBuffer) { builder.addShort(5, (short) predictBuffer, (short) 0); }
   public static int endFilteringSettings(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
@@ -54,13 +90,25 @@ public final class FilteringSettings extends Table {
     _o.setType(_oType);
     float _oAmount = amount();
     _o.setAmount(_oAmount);
+    Float _oSmoothMin = hasSmoothMin() ? smoothMin() : null;
+    _o.setSmoothMin(_oSmoothMin);
+    Float _oPredictMin = hasPredictMin() ? predictMin() : null;
+    _o.setPredictMin(_oPredictMin);
+    Float _oPredictMultiplier = hasPredictMultiplier() ? predictMultiplier() : null;
+    _o.setPredictMultiplier(_oPredictMultiplier);
+    Integer _oPredictBuffer = hasPredictBuffer() ? predictBuffer() : null;
+    _o.setPredictBuffer(_oPredictBuffer);
   }
   public static int pack(FlatBufferBuilder builder, FilteringSettingsT _o) {
     if (_o == null) return 0;
     return createFilteringSettings(
       builder,
       _o.getType(),
-      _o.getAmount());
+      _o.getAmount(),
+      _o.getSmoothMin(),
+      _o.getPredictMin(),
+      _o.getPredictMultiplier(),
+      _o.getPredictBuffer());
   }
 }
 

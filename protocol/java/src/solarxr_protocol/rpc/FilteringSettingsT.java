@@ -10,6 +10,10 @@ import com.google.flatbuffers.*;
 public class FilteringSettingsT {
   private int type;
   private float amount;
+  private Float smoothMin;
+  private Float predictMin;
+  private Float predictMultiplier;
+  private Integer predictBuffer;
 
   public int getType() { return type; }
 
@@ -19,10 +23,30 @@ public class FilteringSettingsT {
 
   public void setAmount(float amount) { this.amount = amount; }
 
+  public Float getSmoothMin() { return smoothMin; }
+
+  public void setSmoothMin(Float smoothMin) { this.smoothMin = smoothMin; }
+
+  public Float getPredictMin() { return predictMin; }
+
+  public void setPredictMin(Float predictMin) { this.predictMin = predictMin; }
+
+  public Float getPredictMultiplier() { return predictMultiplier; }
+
+  public void setPredictMultiplier(Float predictMultiplier) { this.predictMultiplier = predictMultiplier; }
+
+  public Integer getPredictBuffer() { return predictBuffer; }
+
+  public void setPredictBuffer(Integer predictBuffer) { this.predictBuffer = predictBuffer; }
+
 
   public FilteringSettingsT() {
     this.type = 0;
     this.amount = 0.0f;
+    this.smoothMin = null;
+    this.predictMin = null;
+    this.predictMultiplier = null;
+    this.predictBuffer = null;
   }
 }
 

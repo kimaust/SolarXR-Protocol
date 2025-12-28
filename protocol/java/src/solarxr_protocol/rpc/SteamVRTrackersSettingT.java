@@ -19,6 +19,8 @@ public class SteamVRTrackersSettingT {
   private boolean rightElbow;
   private boolean leftHand;
   private boolean rightHand;
+  private byte footTrackerOffsetEnabled;
+  private float footTrackerAnkleToToeRatio;
 
   public boolean getWaist() { return waist; }
 
@@ -64,6 +66,14 @@ public class SteamVRTrackersSettingT {
 
   public void setRightHand(boolean rightHand) { this.rightHand = rightHand; }
 
+  public byte getFootTrackerOffsetEnabled() { return footTrackerOffsetEnabled; }
+
+  public void setFootTrackerOffsetEnabled(byte footTrackerOffsetEnabled) { this.footTrackerOffsetEnabled = footTrackerOffsetEnabled; }
+
+  public float getFootTrackerAnkleToToeRatio() { return footTrackerAnkleToToeRatio; }
+
+  public void setFootTrackerAnkleToToeRatio(float footTrackerAnkleToToeRatio) { this.footTrackerAnkleToToeRatio = footTrackerAnkleToToeRatio; }
+
 
   public SteamVRTrackersSettingT() {
     this.waist = false;
@@ -77,6 +87,8 @@ public class SteamVRTrackersSettingT {
     this.rightElbow = false;
     this.leftHand = false;
     this.rightHand = false;
+    this.footTrackerOffsetEnabled = -1;
+    this.footTrackerAnkleToToeRatio = -1.0f;
   }
 }
 

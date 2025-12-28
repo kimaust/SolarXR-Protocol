@@ -27,6 +27,10 @@ impl<'a> flatbuffers::Follow<'a> for FilteringSettings<'a> {
 impl<'a> FilteringSettings<'a> {
   pub const VT_TYPE_: flatbuffers::VOffsetT = 4;
   pub const VT_AMOUNT: flatbuffers::VOffsetT = 6;
+  pub const VT_SMOOTH_MIN: flatbuffers::VOffsetT = 8;
+  pub const VT_PREDICT_MIN: flatbuffers::VOffsetT = 10;
+  pub const VT_PREDICT_MULTIPLIER: flatbuffers::VOffsetT = 12;
+  pub const VT_PREDICT_BUFFER: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -38,7 +42,11 @@ impl<'a> FilteringSettings<'a> {
     args: &'args FilteringSettingsArgs
   ) -> flatbuffers::WIPOffset<FilteringSettings<'bldr>> {
     let mut builder = FilteringSettingsBuilder::new(_fbb);
+    if let Some(x) = args.predict_multiplier { builder.add_predict_multiplier(x); }
+    if let Some(x) = args.predict_min { builder.add_predict_min(x); }
+    if let Some(x) = args.smooth_min { builder.add_smooth_min(x); }
     builder.add_amount(args.amount);
+    if let Some(x) = args.predict_buffer { builder.add_predict_buffer(x); }
     builder.add_type_(args.type_);
     builder.finish()
   }
@@ -59,6 +67,42 @@ impl<'a> FilteringSettings<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<f32>(FilteringSettings::VT_AMOUNT, Some(0.0)).unwrap()}
   }
+  /// Smoothing-only: minimum smoothing factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  #[inline]
+  pub fn smooth_min(&self) -> Option<f32> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<f32>(FilteringSettings::VT_SMOOTH_MIN, None)}
+  }
+  /// Prediction-only: minimum prediction factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  #[inline]
+  pub fn predict_min(&self) -> Option<f32> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<f32>(FilteringSettings::VT_PREDICT_MIN, None)}
+  }
+  /// Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  #[inline]
+  pub fn predict_multiplier(&self) -> Option<f32> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<f32>(FilteringSettings::VT_PREDICT_MULTIPLIER, None)}
+  }
+  /// Prediction-only: number of past rotations used for prediction (advanced).
+  /// If unset, the server will keep its current/default value.
+  #[inline]
+  pub fn predict_buffer(&self) -> Option<u16> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u16>(FilteringSettings::VT_PREDICT_BUFFER, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for FilteringSettings<'_> {
@@ -70,6 +114,10 @@ impl flatbuffers::Verifiable for FilteringSettings<'_> {
     v.visit_table(pos)?
      .visit_field::<super::datatypes::FilteringType>("type_", Self::VT_TYPE_, false)?
      .visit_field::<f32>("amount", Self::VT_AMOUNT, false)?
+     .visit_field::<f32>("smooth_min", Self::VT_SMOOTH_MIN, false)?
+     .visit_field::<f32>("predict_min", Self::VT_PREDICT_MIN, false)?
+     .visit_field::<f32>("predict_multiplier", Self::VT_PREDICT_MULTIPLIER, false)?
+     .visit_field::<u16>("predict_buffer", Self::VT_PREDICT_BUFFER, false)?
      .finish();
     Ok(())
   }
@@ -77,6 +125,10 @@ impl flatbuffers::Verifiable for FilteringSettings<'_> {
 pub struct FilteringSettingsArgs {
     pub type_: super::datatypes::FilteringType,
     pub amount: f32,
+    pub smooth_min: Option<f32>,
+    pub predict_min: Option<f32>,
+    pub predict_multiplier: Option<f32>,
+    pub predict_buffer: Option<u16>,
 }
 impl<'a> Default for FilteringSettingsArgs {
   #[inline]
@@ -84,6 +136,10 @@ impl<'a> Default for FilteringSettingsArgs {
     FilteringSettingsArgs {
       type_: super::datatypes::FilteringType::NONE,
       amount: 0.0,
+      smooth_min: None,
+      predict_min: None,
+      predict_multiplier: None,
+      predict_buffer: None,
     }
   }
 }
@@ -100,6 +156,22 @@ impl<'a: 'b, 'b> FilteringSettingsBuilder<'a, 'b> {
   #[inline]
   pub fn add_amount(&mut self, amount: f32) {
     self.fbb_.push_slot::<f32>(FilteringSettings::VT_AMOUNT, amount, 0.0);
+  }
+  #[inline]
+  pub fn add_smooth_min(&mut self, smooth_min: f32) {
+    self.fbb_.push_slot_always::<f32>(FilteringSettings::VT_SMOOTH_MIN, smooth_min);
+  }
+  #[inline]
+  pub fn add_predict_min(&mut self, predict_min: f32) {
+    self.fbb_.push_slot_always::<f32>(FilteringSettings::VT_PREDICT_MIN, predict_min);
+  }
+  #[inline]
+  pub fn add_predict_multiplier(&mut self, predict_multiplier: f32) {
+    self.fbb_.push_slot_always::<f32>(FilteringSettings::VT_PREDICT_MULTIPLIER, predict_multiplier);
+  }
+  #[inline]
+  pub fn add_predict_buffer(&mut self, predict_buffer: u16) {
+    self.fbb_.push_slot_always::<u16>(FilteringSettings::VT_PREDICT_BUFFER, predict_buffer);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a>) -> FilteringSettingsBuilder<'a, 'b> {
@@ -121,6 +193,10 @@ impl core::fmt::Debug for FilteringSettings<'_> {
     let mut ds = f.debug_struct("FilteringSettings");
       ds.field("type_", &self.type_());
       ds.field("amount", &self.amount());
+      ds.field("smooth_min", &self.smooth_min());
+      ds.field("predict_min", &self.predict_min());
+      ds.field("predict_multiplier", &self.predict_multiplier());
+      ds.field("predict_buffer", &self.predict_buffer());
       ds.finish()
   }
 }

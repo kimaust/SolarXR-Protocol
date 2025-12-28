@@ -7037,7 +7037,9 @@ struct SteamVRTrackersSetting FLATBUFFERS_FINAL_CLASS : private flatbuffers::Tab
     VT_LEFT_ELBOW = 26,
     VT_RIGHT_ELBOW = 28,
     VT_LEFT_HAND = 30,
-    VT_RIGHT_HAND = 32
+    VT_RIGHT_HAND = 32,
+    VT_FOOT_TRACKER_OFFSET_ENABLED = 34,
+    VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO = 36
   };
   bool waist() const {
     return GetField<uint8_t>(VT_WAIST, 0) != 0;
@@ -7072,6 +7074,16 @@ struct SteamVRTrackersSetting FLATBUFFERS_FINAL_CLASS : private flatbuffers::Tab
   bool right_hand() const {
     return GetField<uint8_t>(VT_RIGHT_HAND, 0) != 0;
   }
+  /// SteamVR-only foot tracker position adjustment (advanced).
+  /// -1 = unset (keep current), 0 = disabled, 1 = enabled.
+  int8_t foot_tracker_offset_enabled() const {
+    return GetField<int8_t>(VT_FOOT_TRACKER_OFFSET_ENABLED, -1);
+  }
+  /// 0.0 = ankle, 0.5 = middle, 1.0 = toe/end.
+  /// -1.0 = unset (keep current).
+  float foot_tracker_ankle_to_toe_ratio() const {
+    return GetField<float>(VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, -1.0f);
+  }
   bool Verify(flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
            VerifyField<uint8_t>(verifier, VT_WAIST, 1) &&
@@ -7085,6 +7097,8 @@ struct SteamVRTrackersSetting FLATBUFFERS_FINAL_CLASS : private flatbuffers::Tab
            VerifyField<uint8_t>(verifier, VT_RIGHT_ELBOW, 1) &&
            VerifyField<uint8_t>(verifier, VT_LEFT_HAND, 1) &&
            VerifyField<uint8_t>(verifier, VT_RIGHT_HAND, 1) &&
+           VerifyField<int8_t>(verifier, VT_FOOT_TRACKER_OFFSET_ENABLED, 1) &&
+           VerifyField<float>(verifier, VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, 4) &&
            verifier.EndTable();
   }
 };
@@ -7126,6 +7140,12 @@ struct SteamVRTrackersSettingBuilder {
   void add_right_hand(bool right_hand) {
     fbb_.AddElement<uint8_t>(SteamVRTrackersSetting::VT_RIGHT_HAND, static_cast<uint8_t>(right_hand), 0);
   }
+  void add_foot_tracker_offset_enabled(int8_t foot_tracker_offset_enabled) {
+    fbb_.AddElement<int8_t>(SteamVRTrackersSetting::VT_FOOT_TRACKER_OFFSET_ENABLED, foot_tracker_offset_enabled, -1);
+  }
+  void add_foot_tracker_ankle_to_toe_ratio(float foot_tracker_ankle_to_toe_ratio) {
+    fbb_.AddElement<float>(SteamVRTrackersSetting::VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, foot_tracker_ankle_to_toe_ratio, -1.0f);
+  }
   explicit SteamVRTrackersSettingBuilder(flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -7149,8 +7169,12 @@ inline flatbuffers::Offset<SteamVRTrackersSetting> CreateSteamVRTrackersSetting(
     bool left_elbow = false,
     bool right_elbow = false,
     bool left_hand = false,
-    bool right_hand = false) {
+    bool right_hand = false,
+    int8_t foot_tracker_offset_enabled = -1,
+    float foot_tracker_ankle_to_toe_ratio = -1.0f) {
   SteamVRTrackersSettingBuilder builder_(_fbb);
+  builder_.add_foot_tracker_ankle_to_toe_ratio(foot_tracker_ankle_to_toe_ratio);
+  builder_.add_foot_tracker_offset_enabled(foot_tracker_offset_enabled);
   builder_.add_right_hand(right_hand);
   builder_.add_left_hand(left_hand);
   builder_.add_right_elbow(right_elbow);
@@ -7169,7 +7193,11 @@ struct FilteringSettings FLATBUFFERS_FINAL_CLASS : private flatbuffers::Table {
   typedef FilteringSettingsBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_TYPE = 4,
-    VT_AMOUNT = 6
+    VT_AMOUNT = 6,
+    VT_SMOOTH_MIN = 8,
+    VT_PREDICT_MIN = 10,
+    VT_PREDICT_MULTIPLIER = 12,
+    VT_PREDICT_BUFFER = 14
   };
   solarxr_protocol::datatypes::FilteringType type() const {
     return static_cast<solarxr_protocol::datatypes::FilteringType>(GetField<uint8_t>(VT_TYPE, 0));
@@ -7178,10 +7206,34 @@ struct FilteringSettings FLATBUFFERS_FINAL_CLASS : private flatbuffers::Table {
   float amount() const {
     return GetField<float>(VT_AMOUNT, 0.0f);
   }
+  /// Smoothing-only: minimum smoothing factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  flatbuffers::Optional<float> smooth_min() const {
+    return GetOptional<float, float>(VT_SMOOTH_MIN);
+  }
+  /// Prediction-only: minimum prediction factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  flatbuffers::Optional<float> predict_min() const {
+    return GetOptional<float, float>(VT_PREDICT_MIN);
+  }
+  /// Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+  /// If unset, the server will keep its current/default value.
+  flatbuffers::Optional<float> predict_multiplier() const {
+    return GetOptional<float, float>(VT_PREDICT_MULTIPLIER);
+  }
+  /// Prediction-only: number of past rotations used for prediction (advanced).
+  /// If unset, the server will keep its current/default value.
+  flatbuffers::Optional<uint16_t> predict_buffer() const {
+    return GetOptional<uint16_t, uint16_t>(VT_PREDICT_BUFFER);
+  }
   bool Verify(flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
            VerifyField<uint8_t>(verifier, VT_TYPE, 1) &&
            VerifyField<float>(verifier, VT_AMOUNT, 4) &&
+           VerifyField<float>(verifier, VT_SMOOTH_MIN, 4) &&
+           VerifyField<float>(verifier, VT_PREDICT_MIN, 4) &&
+           VerifyField<float>(verifier, VT_PREDICT_MULTIPLIER, 4) &&
+           VerifyField<uint16_t>(verifier, VT_PREDICT_BUFFER, 2) &&
            verifier.EndTable();
   }
 };
@@ -7195,6 +7247,18 @@ struct FilteringSettingsBuilder {
   }
   void add_amount(float amount) {
     fbb_.AddElement<float>(FilteringSettings::VT_AMOUNT, amount, 0.0f);
+  }
+  void add_smooth_min(float smooth_min) {
+    fbb_.AddElement<float>(FilteringSettings::VT_SMOOTH_MIN, smooth_min);
+  }
+  void add_predict_min(float predict_min) {
+    fbb_.AddElement<float>(FilteringSettings::VT_PREDICT_MIN, predict_min);
+  }
+  void add_predict_multiplier(float predict_multiplier) {
+    fbb_.AddElement<float>(FilteringSettings::VT_PREDICT_MULTIPLIER, predict_multiplier);
+  }
+  void add_predict_buffer(uint16_t predict_buffer) {
+    fbb_.AddElement<uint16_t>(FilteringSettings::VT_PREDICT_BUFFER, predict_buffer);
   }
   explicit FilteringSettingsBuilder(flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -7210,9 +7274,17 @@ struct FilteringSettingsBuilder {
 inline flatbuffers::Offset<FilteringSettings> CreateFilteringSettings(
     flatbuffers::FlatBufferBuilder &_fbb,
     solarxr_protocol::datatypes::FilteringType type = solarxr_protocol::datatypes::FilteringType::NONE,
-    float amount = 0.0f) {
+    float amount = 0.0f,
+    flatbuffers::Optional<float> smooth_min = flatbuffers::nullopt,
+    flatbuffers::Optional<float> predict_min = flatbuffers::nullopt,
+    flatbuffers::Optional<float> predict_multiplier = flatbuffers::nullopt,
+    flatbuffers::Optional<uint16_t> predict_buffer = flatbuffers::nullopt) {
   FilteringSettingsBuilder builder_(_fbb);
+  if(predict_multiplier) { builder_.add_predict_multiplier(*predict_multiplier); }
+  if(predict_min) { builder_.add_predict_min(*predict_min); }
+  if(smooth_min) { builder_.add_smooth_min(*smooth_min); }
   builder_.add_amount(amount);
+  if(predict_buffer) { builder_.add_predict_buffer(*predict_buffer); }
   builder_.add_type(type);
   return builder_.Finish();
 }

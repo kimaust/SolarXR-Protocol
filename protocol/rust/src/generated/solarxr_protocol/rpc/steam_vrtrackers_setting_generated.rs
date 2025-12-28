@@ -36,6 +36,8 @@ impl<'a> SteamVRTrackersSetting<'a> {
   pub const VT_RIGHT_ELBOW: flatbuffers::VOffsetT = 28;
   pub const VT_LEFT_HAND: flatbuffers::VOffsetT = 30;
   pub const VT_RIGHT_HAND: flatbuffers::VOffsetT = 32;
+  pub const VT_FOOT_TRACKER_OFFSET_ENABLED: flatbuffers::VOffsetT = 34;
+  pub const VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO: flatbuffers::VOffsetT = 36;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -47,6 +49,8 @@ impl<'a> SteamVRTrackersSetting<'a> {
     args: &'args SteamVRTrackersSettingArgs
   ) -> flatbuffers::WIPOffset<SteamVRTrackersSetting<'bldr>> {
     let mut builder = SteamVRTrackersSettingBuilder::new(_fbb);
+    builder.add_foot_tracker_ankle_to_toe_ratio(args.foot_tracker_ankle_to_toe_ratio);
+    builder.add_foot_tracker_offset_enabled(args.foot_tracker_offset_enabled);
     builder.add_right_hand(args.right_hand);
     builder.add_left_hand(args.left_hand);
     builder.add_right_elbow(args.right_elbow);
@@ -139,6 +143,24 @@ impl<'a> SteamVRTrackersSetting<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(SteamVRTrackersSetting::VT_RIGHT_HAND, Some(false)).unwrap()}
   }
+  /// SteamVR-only foot tracker position adjustment (advanced).
+  /// -1 = unset (keep current), 0 = disabled, 1 = enabled.
+  #[inline]
+  pub fn foot_tracker_offset_enabled(&self) -> i8 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i8>(SteamVRTrackersSetting::VT_FOOT_TRACKER_OFFSET_ENABLED, Some(-1)).unwrap()}
+  }
+  /// 0.0 = ankle, 0.5 = middle, 1.0 = toe/end.
+  /// -1.0 = unset (keep current).
+  #[inline]
+  pub fn foot_tracker_ankle_to_toe_ratio(&self) -> f32 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<f32>(SteamVRTrackersSetting::VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, Some(-1.0)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for SteamVRTrackersSetting<'_> {
@@ -159,6 +181,8 @@ impl flatbuffers::Verifiable for SteamVRTrackersSetting<'_> {
      .visit_field::<bool>("right_elbow", Self::VT_RIGHT_ELBOW, false)?
      .visit_field::<bool>("left_hand", Self::VT_LEFT_HAND, false)?
      .visit_field::<bool>("right_hand", Self::VT_RIGHT_HAND, false)?
+     .visit_field::<i8>("foot_tracker_offset_enabled", Self::VT_FOOT_TRACKER_OFFSET_ENABLED, false)?
+     .visit_field::<f32>("foot_tracker_ankle_to_toe_ratio", Self::VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, false)?
      .finish();
     Ok(())
   }
@@ -175,6 +199,8 @@ pub struct SteamVRTrackersSettingArgs {
     pub right_elbow: bool,
     pub left_hand: bool,
     pub right_hand: bool,
+    pub foot_tracker_offset_enabled: i8,
+    pub foot_tracker_ankle_to_toe_ratio: f32,
 }
 impl<'a> Default for SteamVRTrackersSettingArgs {
   #[inline]
@@ -191,6 +217,8 @@ impl<'a> Default for SteamVRTrackersSettingArgs {
       right_elbow: false,
       left_hand: false,
       right_hand: false,
+      foot_tracker_offset_enabled: -1,
+      foot_tracker_ankle_to_toe_ratio: -1.0,
     }
   }
 }
@@ -245,6 +273,14 @@ impl<'a: 'b, 'b> SteamVRTrackersSettingBuilder<'a, 'b> {
     self.fbb_.push_slot::<bool>(SteamVRTrackersSetting::VT_RIGHT_HAND, right_hand, false);
   }
   #[inline]
+  pub fn add_foot_tracker_offset_enabled(&mut self, foot_tracker_offset_enabled: i8) {
+    self.fbb_.push_slot::<i8>(SteamVRTrackersSetting::VT_FOOT_TRACKER_OFFSET_ENABLED, foot_tracker_offset_enabled, -1);
+  }
+  #[inline]
+  pub fn add_foot_tracker_ankle_to_toe_ratio(&mut self, foot_tracker_ankle_to_toe_ratio: f32) {
+    self.fbb_.push_slot::<f32>(SteamVRTrackersSetting::VT_FOOT_TRACKER_ANKLE_TO_TOE_RATIO, foot_tracker_ankle_to_toe_ratio, -1.0);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a>) -> SteamVRTrackersSettingBuilder<'a, 'b> {
     let start = _fbb.start_table();
     SteamVRTrackersSettingBuilder {
@@ -273,6 +309,8 @@ impl core::fmt::Debug for SteamVRTrackersSetting<'_> {
       ds.field("right_elbow", &self.right_elbow());
       ds.field("left_hand", &self.left_hand());
       ds.field("right_hand", &self.right_hand());
+      ds.field("foot_tracker_offset_enabled", &self.foot_tracker_offset_enabled());
+      ds.field("foot_tracker_ankle_to_toe_ratio", &self.foot_tracker_ankle_to_toe_ratio());
       ds.finish()
   }
 }

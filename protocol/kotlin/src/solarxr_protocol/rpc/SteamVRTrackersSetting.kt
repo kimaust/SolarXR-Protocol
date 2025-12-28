@@ -71,6 +71,24 @@ class SteamVRTrackersSetting : Table() {
             val o = __offset(32)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * SteamVR-only foot tracker position adjustment (advanced).
+     * -1 = unset (keep current), 0 = disabled, 1 = enabled.
+     */
+    val footTrackerOffsetEnabled : Byte
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.get(o + bb_pos) else -1
+        }
+    /**
+     * 0.0 = ankle, 0.5 = middle, 1.0 = toe/end.
+     * -1.0 = unset (keep current).
+     */
+    val footTrackerAnkleToToeRatio : Float
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getFloat(o + bb_pos) else -1.0f
+        }
     companion object {
         @JvmStatic
         fun validateVersion() = Constants.FLATBUFFERS_22_10_26()
@@ -82,8 +100,10 @@ class SteamVRTrackersSetting : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         @JvmStatic
-        fun createSteamVRTrackersSetting(builder: FlatBufferBuilder, waist: Boolean, chest: Boolean, automaticTrackerToggle: Boolean, leftFoot: Boolean, rightFoot: Boolean, leftKnee: Boolean, rightKnee: Boolean, leftElbow: Boolean, rightElbow: Boolean, leftHand: Boolean, rightHand: Boolean) : Int {
-            builder.startTable(15)
+        fun createSteamVRTrackersSetting(builder: FlatBufferBuilder, waist: Boolean, chest: Boolean, automaticTrackerToggle: Boolean, leftFoot: Boolean, rightFoot: Boolean, leftKnee: Boolean, rightKnee: Boolean, leftElbow: Boolean, rightElbow: Boolean, leftHand: Boolean, rightHand: Boolean, footTrackerOffsetEnabled: Byte, footTrackerAnkleToToeRatio: Float) : Int {
+            builder.startTable(17)
+            addFootTrackerAnkleToToeRatio(builder, footTrackerAnkleToToeRatio)
+            addFootTrackerOffsetEnabled(builder, footTrackerOffsetEnabled)
             addRightHand(builder, rightHand)
             addLeftHand(builder, leftHand)
             addRightElbow(builder, rightElbow)
@@ -98,7 +118,7 @@ class SteamVRTrackersSetting : Table() {
             return endSteamVRTrackersSetting(builder)
         }
         @JvmStatic
-        fun startSteamVRTrackersSetting(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startSteamVRTrackersSetting(builder: FlatBufferBuilder) = builder.startTable(17)
         @JvmStatic
         fun addWaist(builder: FlatBufferBuilder, waist: Boolean) = builder.addBoolean(0, waist, false)
         @JvmStatic
@@ -121,6 +141,10 @@ class SteamVRTrackersSetting : Table() {
         fun addLeftHand(builder: FlatBufferBuilder, leftHand: Boolean) = builder.addBoolean(13, leftHand, false)
         @JvmStatic
         fun addRightHand(builder: FlatBufferBuilder, rightHand: Boolean) = builder.addBoolean(14, rightHand, false)
+        @JvmStatic
+        fun addFootTrackerOffsetEnabled(builder: FlatBufferBuilder, footTrackerOffsetEnabled: Byte) = builder.addByte(15, footTrackerOffsetEnabled, -1)
+        @JvmStatic
+        fun addFootTrackerAnkleToToeRatio(builder: FlatBufferBuilder, footTrackerAnkleToToeRatio: Float) = builder.addFloat(16, footTrackerAnkleToToeRatio, -1.0)
         @JvmStatic
         fun endSteamVRTrackersSetting(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()

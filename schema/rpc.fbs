@@ -211,12 +211,31 @@ table SteamVRTrackersSetting {
 
     left_hand: bool;
     right_hand: bool;
+
+    /// SteamVR-only foot tracker position adjustment (advanced).
+    /// -1 = unset (keep current), 0 = disabled, 1 = enabled.
+    foot_tracker_offset_enabled: int8 = -1;
+    /// 0.0 = ankle, 0.5 = middle, 1.0 = toe/end.
+    /// -1.0 = unset (keep current).
+    foot_tracker_ankle_to_toe_ratio: float32 = -1.0;
 }
 
 table FilteringSettings {
     type: solarxr_protocol.datatypes.FilteringType;
     /// 0 to 1. A higher value results in more smoothing or prediction
     amount: float32;
+    /// Smoothing-only: minimum smoothing factor (advanced).
+    /// If unset, the server will keep its current/default value.
+    smooth_min: float32 = null;
+    /// Prediction-only: minimum prediction factor (advanced).
+    /// If unset, the server will keep its current/default value.
+    predict_min: float32 = null;
+    /// Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+    /// If unset, the server will keep its current/default value.
+    predict_multiplier: float32 = null;
+    /// Prediction-only: number of past rotations used for prediction (advanced).
+    /// If unset, the server will keep its current/default value.
+    predict_buffer: uint16 = null;
 }
 
 /// Settings related to IMU yaw drift compensation

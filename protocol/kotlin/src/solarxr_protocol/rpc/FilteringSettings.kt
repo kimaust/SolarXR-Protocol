@@ -29,6 +29,42 @@ class FilteringSettings : Table() {
             val o = __offset(6)
             return if(o != 0) bb.getFloat(o + bb_pos) else 0.0f
         }
+    /**
+     * Smoothing-only: minimum smoothing factor (advanced).
+     * If unset, the server will keep its current/default value.
+     */
+    val smoothMin : Float?
+        get() {
+            val o = __offset(8)
+            return if(o != 0) bb.getFloat(o + bb_pos) else null
+        }
+    /**
+     * Prediction-only: minimum prediction factor (advanced).
+     * If unset, the server will keep its current/default value.
+     */
+    val predictMin : Float?
+        get() {
+            val o = __offset(10)
+            return if(o != 0) bb.getFloat(o + bb_pos) else null
+        }
+    /**
+     * Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+     * If unset, the server will keep its current/default value.
+     */
+    val predictMultiplier : Float?
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getFloat(o + bb_pos) else null
+        }
+    /**
+     * Prediction-only: number of past rotations used for prediction (advanced).
+     * If unset, the server will keep its current/default value.
+     */
+    val predictBuffer : UShort?
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else null
+        }
     companion object {
         @JvmStatic
         fun validateVersion() = Constants.FLATBUFFERS_22_10_26()
@@ -40,18 +76,30 @@ class FilteringSettings : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         @JvmStatic
-        fun createFilteringSettings(builder: FlatBufferBuilder, type: UByte, amount: Float) : Int {
-            builder.startTable(2)
+        fun createFilteringSettings(builder: FlatBufferBuilder, type: UByte, amount: Float, smoothMin: Float?, predictMin: Float?, predictMultiplier: Float?, predictBuffer: UShort?) : Int {
+            builder.startTable(6)
+            predictMultiplier?.run { addPredictMultiplier(builder, predictMultiplier) }
+            predictMin?.run { addPredictMin(builder, predictMin) }
+            smoothMin?.run { addSmoothMin(builder, smoothMin) }
             addAmount(builder, amount)
+            predictBuffer?.run { addPredictBuffer(builder, predictBuffer) }
             addType(builder, type)
             return endFilteringSettings(builder)
         }
         @JvmStatic
-        fun startFilteringSettings(builder: FlatBufferBuilder) = builder.startTable(2)
+        fun startFilteringSettings(builder: FlatBufferBuilder) = builder.startTable(6)
         @JvmStatic
         fun addType(builder: FlatBufferBuilder, type: UByte) = builder.addByte(0, type.toByte(), 0)
         @JvmStatic
         fun addAmount(builder: FlatBufferBuilder, amount: Float) = builder.addFloat(1, amount, 0.0)
+        @JvmStatic
+        fun addSmoothMin(builder: FlatBufferBuilder, smoothMin: Float) = builder.addFloat(2, smoothMin, 0.0)
+        @JvmStatic
+        fun addPredictMin(builder: FlatBufferBuilder, predictMin: Float) = builder.addFloat(3, predictMin, 0.0)
+        @JvmStatic
+        fun addPredictMultiplier(builder: FlatBufferBuilder, predictMultiplier: Float) = builder.addFloat(4, predictMultiplier, 0.0)
+        @JvmStatic
+        fun addPredictBuffer(builder: FlatBufferBuilder, predictBuffer: UShort) = builder.addShort(5, predictBuffer.toShort(), 0)
         @JvmStatic
         fun endFilteringSettings(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()

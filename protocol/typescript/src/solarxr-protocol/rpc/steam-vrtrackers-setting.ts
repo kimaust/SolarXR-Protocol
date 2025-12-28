@@ -77,8 +77,26 @@ rightHand():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * SteamVR-only foot tracker position adjustment (advanced).
+ * -1 = unset (keep current), 0 = disabled, 1 = enabled.
+ */
+footTrackerOffsetEnabled():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : -1;
+}
+
+/**
+ * 0.0 = ankle, 0.5 = middle, 1.0 = toe/end.
+ * -1.0 = unset (keep current).
+ */
+footTrackerAnkleToToeRatio():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : -1.0;
+}
+
 static startSteamVRTrackersSetting(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(17);
 }
 
 static addWaist(builder:flatbuffers.Builder, waist:boolean) {
@@ -125,12 +143,20 @@ static addRightHand(builder:flatbuffers.Builder, rightHand:boolean) {
   builder.addFieldInt8(14, +rightHand, +false);
 }
 
+static addFootTrackerOffsetEnabled(builder:flatbuffers.Builder, footTrackerOffsetEnabled:number) {
+  builder.addFieldInt8(15, footTrackerOffsetEnabled, -1);
+}
+
+static addFootTrackerAnkleToToeRatio(builder:flatbuffers.Builder, footTrackerAnkleToToeRatio:number) {
+  builder.addFieldFloat32(16, footTrackerAnkleToToeRatio, -1.0);
+}
+
 static endSteamVRTrackersSetting(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSteamVRTrackersSetting(builder:flatbuffers.Builder, waist:boolean, chest:boolean, automaticTrackerToggle:boolean, leftFoot:boolean, rightFoot:boolean, leftKnee:boolean, rightKnee:boolean, leftElbow:boolean, rightElbow:boolean, leftHand:boolean, rightHand:boolean):flatbuffers.Offset {
+static createSteamVRTrackersSetting(builder:flatbuffers.Builder, waist:boolean, chest:boolean, automaticTrackerToggle:boolean, leftFoot:boolean, rightFoot:boolean, leftKnee:boolean, rightKnee:boolean, leftElbow:boolean, rightElbow:boolean, leftHand:boolean, rightHand:boolean, footTrackerOffsetEnabled:number, footTrackerAnkleToToeRatio:number):flatbuffers.Offset {
   SteamVRTrackersSetting.startSteamVRTrackersSetting(builder);
   SteamVRTrackersSetting.addWaist(builder, waist);
   SteamVRTrackersSetting.addChest(builder, chest);
@@ -143,6 +169,8 @@ static createSteamVRTrackersSetting(builder:flatbuffers.Builder, waist:boolean, 
   SteamVRTrackersSetting.addRightElbow(builder, rightElbow);
   SteamVRTrackersSetting.addLeftHand(builder, leftHand);
   SteamVRTrackersSetting.addRightHand(builder, rightHand);
+  SteamVRTrackersSetting.addFootTrackerOffsetEnabled(builder, footTrackerOffsetEnabled);
+  SteamVRTrackersSetting.addFootTrackerAnkleToToeRatio(builder, footTrackerAnkleToToeRatio);
   return SteamVRTrackersSetting.endSteamVRTrackersSetting(builder);
 }
 
@@ -158,7 +186,9 @@ unpack(): SteamVRTrackersSettingT {
     this.leftElbow(),
     this.rightElbow(),
     this.leftHand(),
-    this.rightHand()
+    this.rightHand(),
+    this.footTrackerOffsetEnabled(),
+    this.footTrackerAnkleToToeRatio()
   );
 }
 
@@ -175,6 +205,8 @@ unpackTo(_o: SteamVRTrackersSettingT): void {
   _o.rightElbow = this.rightElbow();
   _o.leftHand = this.leftHand();
   _o.rightHand = this.rightHand();
+  _o.footTrackerOffsetEnabled = this.footTrackerOffsetEnabled();
+  _o.footTrackerAnkleToToeRatio = this.footTrackerAnkleToToeRatio();
 }
 }
 
@@ -190,7 +222,9 @@ constructor(
   public leftElbow: boolean = false,
   public rightElbow: boolean = false,
   public leftHand: boolean = false,
-  public rightHand: boolean = false
+  public rightHand: boolean = false,
+  public footTrackerOffsetEnabled: number = -1,
+  public footTrackerAnkleToToeRatio: number = -1.0
 ){}
 
 
@@ -206,7 +240,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.leftElbow,
     this.rightElbow,
     this.leftHand,
-    this.rightHand
+    this.rightHand,
+    this.footTrackerOffsetEnabled,
+    this.footTrackerAnkleToToeRatio
   );
 }
 }

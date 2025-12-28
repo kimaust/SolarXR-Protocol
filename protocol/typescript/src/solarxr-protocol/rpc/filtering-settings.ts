@@ -36,8 +36,44 @@ amount():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Smoothing-only: minimum smoothing factor (advanced).
+ * If unset, the server will keep its current/default value.
+ */
+smoothMin():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : null;
+}
+
+/**
+ * Prediction-only: minimum prediction factor (advanced).
+ * If unset, the server will keep its current/default value.
+ */
+predictMin():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : null;
+}
+
+/**
+ * Prediction-only: multiplier applied to `amount` when computing prediction factor (advanced).
+ * If unset, the server will keep its current/default value.
+ */
+predictMultiplier():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : null;
+}
+
+/**
+ * Prediction-only: number of past rotations used for prediction (advanced).
+ * If unset, the server will keep its current/default value.
+ */
+predictBuffer():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : null;
+}
+
 static startFilteringSettings(builder:flatbuffers.Builder) {
-  builder.startObject(2);
+  builder.startObject(6);
 }
 
 static addType(builder:flatbuffers.Builder, type:FilteringType) {
@@ -48,22 +84,50 @@ static addAmount(builder:flatbuffers.Builder, amount:number) {
   builder.addFieldFloat32(1, amount, 0.0);
 }
 
+static addSmoothMin(builder:flatbuffers.Builder, smoothMin:number) {
+  builder.addFieldFloat32(2, smoothMin, 0);
+}
+
+static addPredictMin(builder:flatbuffers.Builder, predictMin:number) {
+  builder.addFieldFloat32(3, predictMin, 0);
+}
+
+static addPredictMultiplier(builder:flatbuffers.Builder, predictMultiplier:number) {
+  builder.addFieldFloat32(4, predictMultiplier, 0);
+}
+
+static addPredictBuffer(builder:flatbuffers.Builder, predictBuffer:number) {
+  builder.addFieldInt16(5, predictBuffer, 0);
+}
+
 static endFilteringSettings(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createFilteringSettings(builder:flatbuffers.Builder, type:FilteringType, amount:number):flatbuffers.Offset {
+static createFilteringSettings(builder:flatbuffers.Builder, type:FilteringType, amount:number, smoothMin:number|null, predictMin:number|null, predictMultiplier:number|null, predictBuffer:number|null):flatbuffers.Offset {
   FilteringSettings.startFilteringSettings(builder);
   FilteringSettings.addType(builder, type);
   FilteringSettings.addAmount(builder, amount);
+  if (smoothMin !== null)
+    FilteringSettings.addSmoothMin(builder, smoothMin);
+  if (predictMin !== null)
+    FilteringSettings.addPredictMin(builder, predictMin);
+  if (predictMultiplier !== null)
+    FilteringSettings.addPredictMultiplier(builder, predictMultiplier);
+  if (predictBuffer !== null)
+    FilteringSettings.addPredictBuffer(builder, predictBuffer);
   return FilteringSettings.endFilteringSettings(builder);
 }
 
 unpack(): FilteringSettingsT {
   return new FilteringSettingsT(
     this.type(),
-    this.amount()
+    this.amount(),
+    this.smoothMin(),
+    this.predictMin(),
+    this.predictMultiplier(),
+    this.predictBuffer()
   );
 }
 
@@ -71,20 +135,32 @@ unpack(): FilteringSettingsT {
 unpackTo(_o: FilteringSettingsT): void {
   _o.type = this.type();
   _o.amount = this.amount();
+  _o.smoothMin = this.smoothMin();
+  _o.predictMin = this.predictMin();
+  _o.predictMultiplier = this.predictMultiplier();
+  _o.predictBuffer = this.predictBuffer();
 }
 }
 
 export class FilteringSettingsT implements flatbuffers.IGeneratedObject {
 constructor(
   public type: FilteringType = FilteringType.NONE,
-  public amount: number = 0.0
+  public amount: number = 0.0,
+  public smoothMin: number|null = null,
+  public predictMin: number|null = null,
+  public predictMultiplier: number|null = null,
+  public predictBuffer: number|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   return FilteringSettings.createFilteringSettings(builder,
     this.type,
-    this.amount
+    this.amount,
+    this.smoothMin,
+    this.predictMin,
+    this.predictMultiplier,
+    this.predictBuffer
   );
 }
 }
