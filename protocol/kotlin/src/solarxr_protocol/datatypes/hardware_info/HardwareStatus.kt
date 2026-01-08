@@ -30,7 +30,7 @@ class HardwareStatus : Table() {
             return if(o != 0) bb.getShort(o + bb_pos).toUShort() else null
         }
     /**
-     * “Received Signal Strength Indicator" between device and wifi adapter in dBm
+     * "Received Signal Strength Indicator" between device and wifi adapter in dBm
      */
     val rssi : Short?
         get() {
@@ -64,6 +64,29 @@ class HardwareStatus : Table() {
             null
         }
     }
+    val packetLoss : Float?
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getFloat(o + bb_pos) else null
+        }
+    val packetsLost : Int?
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getInt(o + bb_pos) else null
+        }
+    val packetsReceived : Int?
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getInt(o + bb_pos) else null
+        }
+    /**
+     * Runtime estimate in microseconds
+     */
+    val batteryRuntimeEstimate : Long?
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getLong(o + bb_pos) else null
+        }
     companion object {
         @JvmStatic
         fun validateVersion() = Constants.FLATBUFFERS_22_10_26()
@@ -75,8 +98,12 @@ class HardwareStatus : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         @JvmStatic
-        fun createHardwareStatus(builder: FlatBufferBuilder, errorStatus: UByte?, ping: UShort?, rssi: Short?, mcuTemp: Float?, batteryVoltage: Float?, batteryPctEstimate: UByte?, logDataOffset: Int) : Int {
-            builder.startTable(8)
+        fun createHardwareStatus(builder: FlatBufferBuilder, errorStatus: UByte?, ping: UShort?, rssi: Short?, mcuTemp: Float?, batteryVoltage: Float?, batteryPctEstimate: UByte?, logDataOffset: Int, packetLoss: Float?, packetsLost: Int?, packetsReceived: Int?, batteryRuntimeEstimate: Long?) : Int {
+            builder.startTable(12)
+            batteryRuntimeEstimate?.run { addBatteryRuntimeEstimate(builder, batteryRuntimeEstimate) }
+            packetsReceived?.run { addPacketsReceived(builder, packetsReceived) }
+            packetsLost?.run { addPacketsLost(builder, packetsLost) }
+            packetLoss?.run { addPacketLoss(builder, packetLoss) }
             addLogData(builder, logDataOffset)
             batteryVoltage?.run { addBatteryVoltage(builder, batteryVoltage) }
             mcuTemp?.run { addMcuTemp(builder, mcuTemp) }
@@ -87,7 +114,7 @@ class HardwareStatus : Table() {
             return endHardwareStatus(builder)
         }
         @JvmStatic
-        fun startHardwareStatus(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startHardwareStatus(builder: FlatBufferBuilder) = builder.startTable(12)
         @JvmStatic
         fun addErrorStatus(builder: FlatBufferBuilder, errorStatus: UByte) = builder.addByte(0, errorStatus.toByte(), 0)
         @JvmStatic
@@ -102,6 +129,14 @@ class HardwareStatus : Table() {
         fun addBatteryPctEstimate(builder: FlatBufferBuilder, batteryPctEstimate: UByte) = builder.addByte(6, batteryPctEstimate.toByte(), 0)
         @JvmStatic
         fun addLogData(builder: FlatBufferBuilder, logData: Int) = builder.addOffset(7, logData, 0)
+        @JvmStatic
+        fun addPacketLoss(builder: FlatBufferBuilder, packetLoss: Float) = builder.addFloat(8, packetLoss, 0.0)
+        @JvmStatic
+        fun addPacketsLost(builder: FlatBufferBuilder, packetsLost: Int) = builder.addInt(9, packetsLost, 0)
+        @JvmStatic
+        fun addPacketsReceived(builder: FlatBufferBuilder, packetsReceived: Int) = builder.addInt(10, packetsReceived, 0)
+        @JvmStatic
+        fun addBatteryRuntimeEstimate(builder: FlatBufferBuilder, batteryRuntimeEstimate: Long) = builder.addLong(11, batteryRuntimeEstimate, 0)
         @JvmStatic
         fun endHardwareStatus(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()

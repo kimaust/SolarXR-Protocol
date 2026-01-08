@@ -38,7 +38,7 @@ ping():number|null {
 }
 
 /**
- * “Received Signal Strength Indicator" between device and wifi adapter in dBm
+ * "Received Signal Strength Indicator" between device and wifi adapter in dBm
  */
 rssi():number|null {
   const offset = this.bb!.__offset(this.bb_pos, 10);
@@ -68,8 +68,31 @@ logData(obj?:LogData):LogData|null {
   return offset ? (obj || new LogData()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+packetLoss():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : null;
+}
+
+packetsLost():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : null;
+}
+
+packetsReceived():number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : null;
+}
+
+/**
+ * Runtime estimate in microseconds
+ */
+batteryRuntimeEstimate():bigint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readInt64(this.bb_pos + offset) : null;
+}
+
 static startHardwareStatus(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(12);
 }
 
 static addErrorStatus(builder:flatbuffers.Builder, errorStatus:FirmwareErrorCode) {
@@ -100,6 +123,22 @@ static addLogData(builder:flatbuffers.Builder, logDataOffset:flatbuffers.Offset)
   builder.addFieldOffset(7, logDataOffset, 0);
 }
 
+static addPacketLoss(builder:flatbuffers.Builder, packetLoss:number) {
+  builder.addFieldFloat32(8, packetLoss, 0);
+}
+
+static addPacketsLost(builder:flatbuffers.Builder, packetsLost:number) {
+  builder.addFieldInt32(9, packetsLost, 0);
+}
+
+static addPacketsReceived(builder:flatbuffers.Builder, packetsReceived:number) {
+  builder.addFieldInt32(10, packetsReceived, 0);
+}
+
+static addBatteryRuntimeEstimate(builder:flatbuffers.Builder, batteryRuntimeEstimate:bigint) {
+  builder.addFieldInt64(11, batteryRuntimeEstimate, BigInt(0));
+}
+
 static endHardwareStatus(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -114,7 +153,11 @@ unpack(): HardwareStatusT {
     this.mcuTemp(),
     this.batteryVoltage(),
     this.batteryPctEstimate(),
-    (this.logData() !== null ? this.logData()!.unpack() : null)
+    (this.logData() !== null ? this.logData()!.unpack() : null),
+    this.packetLoss(),
+    this.packetsLost(),
+    this.packetsReceived(),
+    this.batteryRuntimeEstimate()
   );
 }
 
@@ -127,6 +170,10 @@ unpackTo(_o: HardwareStatusT): void {
   _o.batteryVoltage = this.batteryVoltage();
   _o.batteryPctEstimate = this.batteryPctEstimate();
   _o.logData = (this.logData() !== null ? this.logData()!.unpack() : null);
+  _o.packetLoss = this.packetLoss();
+  _o.packetsLost = this.packetsLost();
+  _o.packetsReceived = this.packetsReceived();
+  _o.batteryRuntimeEstimate = this.batteryRuntimeEstimate();
 }
 }
 
@@ -138,7 +185,11 @@ constructor(
   public mcuTemp: number|null = null,
   public batteryVoltage: number|null = null,
   public batteryPctEstimate: number|null = null,
-  public logData: LogDataT|null = null
+  public logData: LogDataT|null = null,
+  public packetLoss: number|null = null,
+  public packetsLost: number|null = null,
+  public packetsReceived: number|null = null,
+  public batteryRuntimeEstimate: bigint|null = null
 ){}
 
 
@@ -159,6 +210,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   if (this.batteryPctEstimate !== null)
     HardwareStatus.addBatteryPctEstimate(builder, this.batteryPctEstimate);
   HardwareStatus.addLogData(builder, logData);
+  if (this.packetLoss !== null)
+    HardwareStatus.addPacketLoss(builder, this.packetLoss);
+  if (this.packetsLost !== null)
+    HardwareStatus.addPacketsLost(builder, this.packetsLost);
+  if (this.packetsReceived !== null)
+    HardwareStatus.addPacketsReceived(builder, this.packetsReceived);
+  if (this.batteryRuntimeEstimate !== null)
+    HardwareStatus.addBatteryRuntimeEstimate(builder, this.batteryRuntimeEstimate);
 
   return HardwareStatus.endHardwareStatus(builder);
 }
